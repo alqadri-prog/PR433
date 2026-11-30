@@ -58,10 +58,48 @@ def inject_css() -> None:
         .footer {{ direction:{direction}; color:#64748b; font-size:.85rem; text-align:center; margin-top:28px; padding:12px; }}
         .rtl {{ direction:{direction}; text-align:{"right" if direction == "rtl" else "left"}; }}
         div[data-testid="stProgress"] {{ display:none; }}
-        .stButton > button {{ min-height:46px; border-radius:12px; border:1px solid #cbdcf5; font-weight:700; transition:all .18s ease; }}
-        .stButton > button:hover {{ transform:translateY(-1px); border-color:#2563eb; box-shadow:0 6px 15px rgba(37,99,235,.14); }}
-        .stButton > button[kind="primary"] {{ background:linear-gradient(135deg,#1d4ed8,#2563eb); color:white; border:0; }}
-        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {{ border-radius:12px; border-color:#cbd5e1; }}
+        .stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4 {{ color:var(--ink); }}
+        .hero, .hero h1, .hero p {{ color:white !important; }}
+        div[data-testid="stWidgetLabel"],
+        div[data-testid="stWidgetLabel"] p,
+        div[data-testid="stWidgetLabel"] span,
+        div[data-testid="stRadio"] label,
+        div[data-testid="stRadio"] label p,
+        div[data-testid="stRadio"] label span {{ color:var(--ink) !important; }}
+        .stButton > button,
+        .stDownloadButton > button {{
+            min-height:46px; border-radius:12px; border:1px solid #cbdcf5;
+            background:#ffffff !important; color:var(--ink) !important;
+            font-weight:700; transition:all .18s ease;
+        }}
+        .stButton > button p,
+        .stDownloadButton > button p {{ color:inherit !important; }}
+        .stButton > button:hover,
+        .stDownloadButton > button:hover {{
+            transform:translateY(-1px); border-color:#2563eb;
+            background:#f8fbff !important; color:var(--primary-dark) !important;
+            box-shadow:0 6px 15px rgba(37,99,235,.14);
+        }}
+        .stButton > button[kind="primary"],
+        .stButton > button[data-testid="stBaseButton-primary"] {{
+            background:linear-gradient(135deg,#1d4ed8,#2563eb) !important;
+            color:white !important; border:0 !important;
+        }}
+        .stButton > button[kind="primary"]:hover,
+        .stButton > button[data-testid="stBaseButton-primary"]:hover {{
+            background:linear-gradient(135deg,#1e40af,#1d4ed8) !important;
+            color:white !important;
+        }}
+        div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {{
+            border-radius:12px; border-color:#cbd5e1;
+            background:#ffffff !important; color:var(--ink) !important;
+        }}
+        div[data-baseweb="select"] span,
+        div[data-baseweb="select"] svg,
+        div[data-baseweb="input"] input {{ color:var(--ink) !important; fill:var(--ink) !important; }}
+        div[data-testid="stNumberInput"] button {{
+            background:#f8fbff !important; color:var(--ink) !important; border-color:#cbd5e1 !important;
+        }}
         div[data-testid="stSlider"] {{ padding-top:8px; padding-bottom:4px; direction:ltr !important; }}
         div[data-testid="stSlider"] > div {{ direction:ltr !important; }}
         div[data-testid="stSlider"] [data-baseweb="slider"] {{ direction:ltr !important; transform:none !important; }}
