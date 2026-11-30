@@ -83,3 +83,16 @@ True True 12
 ## ملاحظة علمية
 
 البيانات المستخدمة اصطناعية، والهدف `Age (years)` هو العمر الزمني. لذلك الاسم الأدق للناتج هو `Estimated Health Age` أو `العمر الصحي التقديري`. النظام تعليمي وليس أداة تشخيص طبي.
+
+
+خطوات النشر على Streamlit Community Cloud:
+أنشئ مستودعًا جديدًا على GitHub (مثلاً health-age-app) وارفع له ملفات المشروع:
+powershell
+git remote add origin https://github.com/<USERNAME>/<REPO>.git
+git push -u origin main
+ادخل إلى share.streamlit.io وسجّل الدخول بحساب GitHub.
+اضغط Create app ← اختر المستودع والفرع main ← حدد الملف الرئيسي:
+Main file path: app.py
+من Advanced settings اختر Python 3.11 ثم اضغط Deploy.
+
+إذا أردت أن أساعدك في تعديل requirements.txt إلى tensorflow-cpu (لتقليل استهلاك الذاكرة وتسريع النشر) أو تجهيز أوامر الرفع بمجرد إنشاء المستودع على GitHub، أخبرني.

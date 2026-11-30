@@ -65,7 +65,10 @@ def inject_css() -> None:
         div[data-testid="stWidgetLabel"] span,
         div[data-testid="stRadio"] label,
         div[data-testid="stRadio"] label p,
-        div[data-testid="stRadio"] label span {{ color:var(--ink) !important; }}
+        div[data-testid="stRadio"] label span,
+        div[data-testid="stCheckbox"] label,
+        div[data-testid="stCheckbox"] label p,
+        div[data-testid="stCheckbox"] label span {{ color:var(--ink) !important; }}
         .stButton > button,
         .stDownloadButton > button {{
             min-height:46px; border-radius:12px; border:1px solid #cbdcf5;
@@ -350,7 +353,7 @@ def screen_lifestyle() -> None:
 
 def screen_vitals() -> None:
     st.markdown(f"### {tr('5. المؤشرات الحيوية والفحوصات', '5. Vitals and optional tests')}")
-    st.markdown(f'<div class="notice">{tr("اختر قراءة سريعة أو أدخل الأرقام يدويًا. عند اختيار لا أعرف، سيعالج النموذج القيم الناقصة باستخدام KNN عند توفر الحزمة الجديدة.", "Choose a quick reading or enter values manually. When Unknown is selected, the model uses KNN imputation when the updated bundle is installed.")}</div>', unsafe_allow_html=True)
+   
     p = st.session_state.profile
     bp_mode = st.selectbox(
         tr("كيف تريد إدخال ضغط الدم؟", "How would you like to enter blood pressure?"),
@@ -384,6 +387,146 @@ def screen_vitals() -> None:
         st.warning(tr("تنبيه: القراءة مرتفعة نسبيًا. يُفضّل مراجعة مختص صحي.", "Warning: the reading is relatively high. Consider consulting a health professional."))
     st.session_state.profile = p
     next_button()
+
+
+def _simulation_controls(profile: Dict[str, Any]) -> Dict[str, Any]:
+    """Render hypothetical lifestyle, weight, and blood-pressure inputs for simulation."""
+    options_map = {
+        "activity_level": (
+            tr("مستوى النشاط في السيناريو الجديد", "Activity level in the new scenario"),
+            ["Low", "Moderate", "High"],
+            {"Low": tr("منخفض", "Low"), "Moderate": tr("متوسط", "Moderate"), "High": tr("مرتفع", "High")},
+            "Moderate",
+        ),
+        "sleep": (
+            tr("جودة النوم في السيناريو الجديد", "Sleep quality in the new scenario"),
+            ["Insomnia", "Normal", "Excessive"],
+            {"Insomnia": tr("أرق/متقطع", "Insomnia"), "Normal": tr("منتظم", "Normal"), "Excessive": tr("طويل مع خمول", "Excessive")},
+            "Normal",
+        ),
+        "stress": (
+            tr("مستوى التوتر في السيناريو الجديد", "Stress level in the new scenario"),
+            ["Low", "Moderate", "High"],
+            {"Low": tr("منخفض", "Low"), "Moderate": tr("متوسط", "Moderate"), "High": tr("مرتفع", "High")},
+            "Low",
+        ),
+        "diet": (
+            tr("النظام الغذائي في السيناريو الجديد", "Diet in the new scenario"),
+            ["Balanced", "High-Fat", "Low-Carb", "Vegetarian"],
+            {"Balanced": tr("متوازن", "Balanced"), "High-Fat": tr("غني بالدهون والوجبات السريعة", "High-fat / fast food"), "Low-Carb": tr("قليل الكربوهيدرات", "Low-carb"), "Vegetarian": tr("نباتي", "Vegetarian")},
+            "Balanced",
+        ),
+        "smoking": (
+            tr("حالة التدخين في السيناريو الجديد", "Smoking status in the new scenario"),
+            ["Never", "Former", "Current"],
+            {"Never": tr("لم أدخن", "Never"), "Former": tr("مدخن سابق", "Former smoker"), "Current": tr("مدخن حاليًا", "Current smoker")},
+            "Never",
+        ),
+        "alcohol": (
+            tr("استهلاك الكحول في السيناريو الجديد", "Alcohol consumption in the new scenario"),
+            ["None", "Occasional", "Frequent"],
+            {"None": tr("لا أستهلك", "None"), "Occasional": tr("نادرًا", "Occasional"), "Frequent": tr("بانتظام", "Frequent")},
+            "None",
+        ),
+    }
+
+    simulated = dict(profile)
+    selected_labels = {}
+    keys = list(options_map.keys())
+    for i in range(0, len(keys), 2):
+        cols = st.columns(2)
+        for col, key in zip(cols, keys[i : i + 2]):
+            label, choices, labels, default_val = options_map[key]
+            current = profile.get(key, default_val)
+            idx = choices.index(current) if current in choices else 0
+            with col:
+                chosen = st.radio(
+                    label,
+                    choices,
+                    index=idx,
+                    format_func=lambda x, lbl=labels: lbl[x],
+                    horizontal=True,
+                    key=f"simulation_{key}_choice",
+                )
+            simulated[key] = chosen
+            selected_labels[key] = labels[chosen]
+
+    height_cm = float(profile.get("height") or 170)
+    sim_weight = st.slider(
+        tr("الوزن المستهدف في السيناريو (كجم)", "Target weight in scenario (kg)"),
+        35,
+        160,
+        int(round(float(profile.get("weight") or 70))),
+        key="simulation_weight_choice",
+    )
+    sim_bmi = round(sim_weight / ((height_cm / 100.0) ** 2), 1)
+    simulated["weight"] = sim_weight
+    simulated["bmi"] = sim_bmi
+    st.markdown(
+        f'<div class="slider-range"><span>35 kg</span><span>{tr("الوزن", "Weight")}: <b>{sim_weight} kg</b> · BMI: <b>{sim_bmi:.1f}</b> ({bmi_category(sim_bmi)})</span><span>160 kg</span></div>',
+        unsafe_allow_html=True,
+    )
+
+    if st.checkbox(tr("تعديل قراءة ضغط الدم في السيناريو", "Adjust blood pressure in scenario"), value=False, key="simulation_bp_toggle"):
+        bp1, bp2 = st.columns(2)
+        with bp1:
+            simulated["systolic_bp"] = st.number_input(
+                tr("الضغط الانقباضي (السيناريو)", "Systolic BP (scenario)"),
+                min_value=70,
+                max_value=250,
+                value=int(profile.get("systolic_bp") or 120),
+                step=1,
+                key="simulation_sys_bp",
+            )
+        with bp2:
+            simulated["diastolic_bp"] = st.number_input(
+                tr("الضغط الانبساطي (السيناريو)", "Diastolic BP (scenario)"),
+                min_value=40,
+                max_value=150,
+                value=int(profile.get("diastolic_bp") or 80),
+                step=1,
+                key="simulation_dia_bp",
+            )
+
+    bp_text = (
+        f"{simulated['systolic_bp']}/{simulated['diastolic_bp']}"
+        if simulated.get("systolic_bp") is not None and simulated.get("diastolic_bp") is not None
+        else tr("غير معروف (KNN)", "Unknown (KNN)")
+    )
+    st.markdown(
+        f'<div class="notice">{tr("القيم المختارة:", "Selected values:")} '
+        f'{tr("النشاط", "Activity")}=<b>{selected_labels["activity_level"]}</b> · '
+        f'{tr("النوم", "Sleep")}=<b>{selected_labels["sleep"]}</b> · '
+        f'{tr("التوتر", "Stress")}=<b>{selected_labels["stress"]}</b> · '
+        f'{tr("الغذاء", "Diet")}=<b>{selected_labels["diet"]}</b> · '
+        f'{tr("التدخين", "Smoking")}=<b>{selected_labels["smoking"]}</b> · '
+        f'{tr("الكحول", "Alcohol")}=<b>{selected_labels["alcohol"]}</b> · '
+        f'BMI=<b>{sim_bmi:.1f}</b> · '
+        f'{tr("الضغط", "BP")}=<b>{bp_text}</b></div>',
+        unsafe_allow_html=True,
+    )
+    return simulated
+
+
+def render_lifestyle_simulation(profile: Dict[str, Any], predicted: float, direction: str) -> None:
+    st.divider()
+    st.markdown(f"### {tr('محاكاة تغيير العادات', 'Lifestyle simulation')}")
+    st.markdown(f'<div class="scenario-card">{tr("عدّل ما تشاء من العادات أو الوزن وضغط الدم ثم شغّل المحاكاة. بياناتك الأصلية لا تتغير.", "Adjust any lifestyle habits, weight, or blood pressure and run the simulation. Your original data will not change.")}</div>', unsafe_allow_html=True)
+    simulated = _simulation_controls(profile)
+    if st.button(tr("تشغيل المحاكاة", "Run simulation"), type="primary"):
+        st.session_state.simulation = predict(simulated)
+    if st.session_state.simulation:
+        sim_age = st.session_state.simulation["predicted_age"]
+        sim_delta = sim_age - predicted
+        delta_color = "#16a34a" if sim_delta <= 0 else "#ea580c"
+        st.markdown(
+            f'<div class="scenario-card"><div style="display:flex;gap:14px;flex-wrap:wrap;direction:{direction}">'
+            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value">{predicted:.1f}</div><div class="metric-label">{tr("النتيجة الأصلية", "Original result")}</div></div>'
+            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value">{sim_age:.1f}</div><div class="metric-label">{tr("نتيجة السيناريو الجديد", "New scenario result")}</div></div>'
+            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value number-ltr" style="color:{delta_color}">{sim_delta:+.1f}</div><div class="metric-label">{tr("التغير في تقدير النموذج", "Change in model estimate")}</div></div>'
+            f'</div><div style="margin-top:12px;color:#475569;font-size:.9rem">{tr("هذه مقارنة افتراضية لخرج النموذج وليست تغيرًا حقيقيًا في العمر.", "This is a hypothetical comparison of model output, not a real change in age.")}</div></div>',
+            unsafe_allow_html=True,
+        )
 
 
 def result_screen() -> None:
@@ -425,46 +568,7 @@ def result_screen() -> None:
         for rec in recommendations(p):
             st.markdown(f"- {rec}")
     st.markdown(f'<div class="warning">{tr("هذه الأداة تعليمية وليست تشخيصًا طبيًا. لا تغيّر علاجًا أو قرارًا صحيًا اعتمادًا على النتيجة وحدها.", "This educational tool is not a medical diagnosis. Do not change treatment or make health decisions based on this result alone.")}</div>', unsafe_allow_html=True)
-    st.divider()
-    st.markdown(f"### {tr('محاكاة تغيير العادات', 'Lifestyle simulation')}")
-    st.markdown(f'<div class="scenario-card">{tr("اختر قيمًا افتراضية واضحة ثم شغّل المحاكاة. بياناتك الأصلية لا تتغير.", "Choose clear hypothetical values and run the simulation. Your original data will not change.")}</div>', unsafe_allow_html=True)
-    sim_left, sim_right = st.columns(2)
-    with sim_left:
-        sim_activity = st.radio(
-            tr("مستوى النشاط في السيناريو الجديد", "Activity level in the new scenario"),
-            ["Low", "Moderate", "High"],
-            index=["Low", "Moderate", "High"].index(p.get("activity_level", "Moderate")),
-            format_func=lambda x: {"Low": tr("منخفض", "Low"), "Moderate": tr("متوسط", "Moderate"), "High": tr("مرتفع", "High")}[x],
-            horizontal=True,
-            key="simulation_activity_choice",
-        )
-    with sim_right:
-        sim_sleep = st.radio(
-            tr("جودة النوم في السيناريو الجديد", "Sleep quality in the new scenario"),
-            ["Insomnia", "Normal", "Excessive"],
-            index=["Insomnia", "Normal", "Excessive"].index(p.get("sleep", "Normal")),
-            format_func=lambda x: {"Insomnia": tr("أرق/متقطع", "Insomnia"), "Normal": tr("منتظم", "Normal"), "Excessive": tr("طويل مع خمول", "Excessive")}[x],
-            horizontal=True,
-            key="simulation_sleep_choice",
-        )
-    st.markdown(f'<div class="notice">{tr("القيم المختارة: النشاط = ", "Selected values: activity = ")}<b>{ {"Low": tr("منخفض", "Low"), "Moderate": tr("متوسط", "Moderate"), "High": tr("مرتفع", "High")}[sim_activity] }</b> · {tr("النوم = ", "sleep = ")}<b>{ {"Insomnia": tr("أرق/متقطع", "Insomnia"), "Normal": tr("منتظم", "Normal"), "Excessive": tr("طويل مع خمول", "Excessive")}[sim_sleep] }</b></div>', unsafe_allow_html=True)
-    if st.button(tr("تشغيل المحاكاة", "Run simulation"), type="primary"):
-        simulated = dict(p)
-        simulated["activity_level"] = sim_activity
-        simulated["sleep"] = sim_sleep
-        st.session_state.simulation = predict(simulated)
-    if st.session_state.simulation:
-        sim_age = st.session_state.simulation["predicted_age"]
-        sim_delta = sim_age - predicted
-        delta_color = "#16a34a" if sim_delta <= 0 else "#ea580c"
-        st.markdown(
-            f'<div class="scenario-card"><div style="display:flex;gap:14px;flex-wrap:wrap;direction:{direction}">'
-            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value">{predicted:.1f}</div><div class="metric-label">{tr("النتيجة الأصلية", "Original result")}</div></div>'
-            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value">{sim_age:.1f}</div><div class="metric-label">{tr("نتيجة السيناريو الجديد", "New scenario result")}</div></div>'
-            f'<div class="metric-card" style="flex:1;min-width:190px"><div class="metric-value number-ltr" style="color:{delta_color}">{sim_delta:+.1f}</div><div class="metric-label">{tr("التغير في تقدير النموذج", "Change in model estimate")}</div></div>'
-            f'</div><div style="margin-top:12px;color:#475569;font-size:.9rem">{tr("هذه مقارنة افتراضية لخرج النموذج وليست تغيرًا حقيقيًا في العمر.", "This is a hypothetical comparison of model output, not a real change in age.")}</div></div>',
-            unsafe_allow_html=True,
-        )
+    render_lifestyle_simulation(p, predicted, direction)
     c1, c2 = st.columns(2)
     with c1:
         if st.button(tr("إعادة تعبئة النموذج", "Start over"), use_container_width=True):
@@ -472,6 +576,8 @@ def result_screen() -> None:
             st.session_state.profile = {}
             st.session_state.prediction = None
             st.session_state.simulation = None
+            for sim_key in [k for k in list(st.session_state.keys()) if k.startswith("simulation_")]:
+                del st.session_state[sim_key]
             st.rerun()
     with c2:
         st.download_button(tr("تنزيل بيانات النتيجة JSON", "Download result JSON"), data=json.dumps({"profile": p, "prediction": result}, ensure_ascii=False, indent=2), file_name="health_age_result.json", mime="application/json", use_container_width=True)
