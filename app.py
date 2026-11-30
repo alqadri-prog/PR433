@@ -105,9 +105,9 @@ def inject_css() -> None:
         }}
         div[data-testid="stSlider"] {{ padding-top:8px; padding-bottom:4px; direction:ltr !important; }}
         div[data-testid="stSlider"] > div {{ direction:ltr !important; }}
-        div[data-testid="stSlider"] [data-baseweb="slider"] {{ direction:ltr !important; transform:none !important; }}
+        div[data-testid="stSlider"] [data-baseweb="slider"] {{ direction:ltr !important; }}
         div[data-testid="stSlider"] [data-baseweb="slider"] > div {{ direction:ltr !important; }}
-        div[data-testid="stSlider"] [role="slider"] {{ direction:ltr !important; transform:none !important; }}
+        div[data-testid="stSlider"] [role="slider"] {{ direction:ltr !important; }}
         div[data-testid="stSlider"] label {{ direction:{direction}; text-align:{"right" if direction == "rtl" else "left"}; font-weight:650; }}
         @media (max-width: 700px) {{
             .block-container {{ padding-left:1rem; padding-right:1rem; }}
@@ -282,6 +282,9 @@ def next_button() -> bool:
                 st.session_state.step += 1
             else:
                 st.session_state.prediction = predict(st.session_state.profile)
+                st.session_state.simulation = None
+                for sim_key in [k for k in list(st.session_state.keys()) if k.startswith("simulation_")]:
+                    del st.session_state[sim_key]
                 st.session_state.step = 6
             st.rerun()
     return True
@@ -296,7 +299,8 @@ def screen_basics() -> None:
     p = st.session_state.profile
     gender_options = {"Female": tr("أنثى", "Female"), "Male": tr("ذكر", "Male")}
     selected = st.selectbox(tr("الجنس", "Gender"), list(gender_options), format_func=lambda x: gender_options[x], index=0 if p.get("gender", "Female") == "Female" else 1)
-    age = st.slider(tr("العمر الزمني", "Chronological age"), 18, 85, int(p.get("chronological_age", 30)))
+    st.session_state.setdefault("input_chronological_age", int(p.get("chronological_age", 30)))
+    age = st.slider(tr("العمر الزمني", "Chronological age"), 18, 85, key="input_chronological_age")
     st.markdown(f'<div class="slider-range"><span>18</span><span>{tr("العمر الحالي", "Current age")}: <b>{age}</b></span><span>85</span></div>', unsafe_allow_html=True)
     p.update(gender=selected, chronological_age=age)
     st.session_state.profile = p
@@ -306,9 +310,11 @@ def screen_basics() -> None:
 def screen_body() -> None:
     st.markdown(f"### {tr('2. القياسات الجسدية', '2. Body measurements')}")
     p = st.session_state.profile
-    height = st.slider(tr("الطول (سم)", "Height (cm)"), 140, 210, int(p.get("height", 170)))
+    st.session_state.setdefault("input_height", int(p.get("height", 170)))
+    height = st.slider(tr("الطول (سم)", "Height (cm)"), 140, 210, key="input_height")
     st.markdown(f'<div class="slider-range"><span>140 cm</span><span>{tr("الطول الحالي", "Current height")}: <b>{height} cm</b></span><span>210 cm</span></div>', unsafe_allow_html=True)
-    weight = st.slider(tr("الوزن (كجم)", "Weight (kg)"), 35, 160, int(p.get("weight", 70)))
+    st.session_state.setdefault("input_weight", int(p.get("weight", 70)))
+    weight = st.slider(tr("الوزن (كجم)", "Weight (kg)"), 35, 160, key="input_weight")
     st.markdown(f'<div class="slider-range"><span>35 kg</span><span>{tr("الوزن الحالي", "Current weight")}: <b>{weight} kg</b></span><span>160 kg</span></div>', unsafe_allow_html=True)
     bmi = weight / ((height / 100) ** 2)
     p.update(height=height, weight=weight, bmi=round(bmi, 1), bmi_category=bmi_category(bmi))
@@ -452,11 +458,11 @@ def _simulation_controls(profile: Dict[str, Any]) -> Dict[str, Any]:
             selected_labels[key] = labels[chosen]
 
     height_cm = float(profile.get("height") or 170)
+    st.session_state.setdefault("simulation_weight_choice", int(round(float(profile.get("weight") or 70))))
     sim_weight = st.slider(
         tr("الوزن المستهدف في السيناريو (كجم)", "Target weight in scenario (kg)"),
         35,
         160,
-        int(round(float(profile.get("weight") or 70))),
         key="simulation_weight_choice",
     )
     sim_bmi = round(sim_weight / ((height_cm / 100.0) ** 2), 1)
@@ -576,8 +582,8 @@ def result_screen() -> None:
             st.session_state.profile = {}
             st.session_state.prediction = None
             st.session_state.simulation = None
-            for sim_key in [k for k in list(st.session_state.keys()) if k.startswith("simulation_")]:
-                del st.session_state[sim_key]
+            for widget_key in [k for k in list(st.session_state.keys()) if k.startswith(("simulation_", "input_"))]:
+                del st.session_state[widget_key]
             st.rerun()
     with c2:
         st.download_button(tr("تنزيل بيانات النتيجة JSON", "Download result JSON"), data=json.dumps({"profile": p, "prediction": result}, ensure_ascii=False, indent=2), file_name="health_age_result.json", mime="application/json", use_container_width=True)
