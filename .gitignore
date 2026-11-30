@@ -1,0 +1,13 @@
+# Local Python environment
+.venv/
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# Streamlit and local runtime files
+.streamlit/secrets.toml
+
+# Local exports and temporary archives
+*.zip
+*.log

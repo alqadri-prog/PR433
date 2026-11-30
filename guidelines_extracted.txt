@@ -1,0 +1,187 @@
+PAGES 5
+
+--- PAGE 1 ---
+AI433 - Neural Networks & Deep Learning | Course Project Guidelines
+Course Project - Total: 20 Marks
+AI433
+Neural Networks & Deep Learning
+COURSE PROJECT GUIDELINES
+Assessment Course Project
+Total Marks 20 marks
+Work Mode Group project
+Submission Deadline Announced separately
+Project focus: Apply neural-network/deep-learning concepts to a real problem and 
+demonstrate sound problem formulation, model design, training, evaluation, comparison, and 
+critical analysis.
+Computer Science Department - Artificial Intelligence Program
+
+--- PAGE 2 ---
+AI433 - Neural Networks & Deep Learning | Course Project Guidelines
+Course Project - Total: 20 Marks
+1. Project Objective
+The course project is designed to assess your ability to apply the concepts studied in Neural 
+Networks & Deep Learning to a real problem. Each group should select an appropriate problem 
+and dataset, design and train a neural-network model, evaluate its performance, and critically 
+analyze the results.
+Important: The project is not evaluated only by the final accuracy. Clear technical decisions, 
+correct implementation, meaningful experiments, and evidence that the group understands the 
+complete workflow are equally important.
+2. Project Topic and Scope
+Each group should choose a problem that can be appropriately solved using a neural-network or 
+deep-learning model. Suitable application areas include:
+ Image classification or visual recognition
+ Medical or healthcare data
+ Text classification or sentiment analysis
+ Speech or audio classification
+ Human activity recognition
+ Fault or anomaly detection
+ Cybersecurity
+ Traffic, transportation, environmental, or energy applications
+ Prediction or regression problems
+ Another suitable topic approved by the instructor
+The selected project should be of reasonable complexity for the course. A very large application, 
+mobile/web interface, or novel research contribution is not required unless it directly supports the 
+neural-network learning objectives.
+3. Required Project Components
+A. Problem Definition
+ Clearly state the problem being solved and why it is important.
+ Identify the inputs and the required output.
+ State whether the task is classification, regression, or another neural-network task.
+B. Dataset
+ Identify the dataset source and provide a proper reference or link in the report.
+ Describe the number of samples, input features, target/classes, and class distribution when 
+applicable.
+ Discuss any important dataset limitations.
+
+--- PAGE 3 ---
+AI433 - Neural Networks & Deep Learning | Course Project Guidelines
+Course Project - Total: 20 Marks
+ Use an appropriate training/validation/test split.
+C. Data Preprocessing
+ Apply preprocessing appropriate to the selected data, such as standardization/normalization, 
+encoding, resizing, tokenization, handling missing values, or data augmentation.
+ Explain why each major preprocessing step is needed.
+D. Neural-Network Model
+ Describe the input layer, hidden layers, number of units/filters, activation functions, and output 
+layer.
+ Specify the loss function, optimizer, learning rate, batch size, and number of epochs.
+ Identify any regularization method used, such as dropout or weight decay.
+ Justify the main architecture and training choices rather than selecting them without 
+explanation.
+E. Training and Learning Curves
+ Train the model using a clear and reproducible procedure.
+ Show suitable training and validation curves (for example, loss and accuracy).
+ Comment on whether the model shows good learning, underfitting, or overfitting.
+F. Model Evaluation
+ Use evaluation metrics suitable for the problem.
+ For classification, consider accuracy, precision, recall, F1-score, and a confusion matrix where 
+appropriate.
+ For regression, use suitable regression metrics.
+ Do not report a single performance number without interpretation.
+G. Meaningful Comparison or Improvement
+ Perform at least one meaningful experiment that changes a relevant modeling or training 
+choice.
+ Examples: compare architectures, activation functions, optimizers, learning rates, hidden-layer 
+depth/width, dropout settings, or preprocessing approaches.
+ Explain what was changed, report the results, and discuss why the performance changed.
+ Repeating the same model several times without a clear experimental purpose is not 
+considered a meaningful comparison.
+4. Required Deliverables
+Deliverable Requirement
+Project Report Technical report covering the problem, dataset, 
+preprocessing, model, training, experiments, results, 
+discussion, conclusion, and references. Add a “Group 
+Member Contributions” table with: Name, Student ID, 
+Role, and Specific Contribution.
+
+--- PAGE 4 ---
+AI433 - Neural Networks & Deep Learning | Course Project Guidelines
+Course Project - Total: 20 Marks
+Deliverable Requirement
+Source Code Clear, organized code that reproduces the 
+reported experiments and results. Important 
+sections should contain appropriate comments.
+Presentation / Demonstration A group presentation explaining the complete 
+project. All members should be prepared to 
+answer technical questions about any part of 
+the project.
+Results and Visualizations Include appropriate learning curves, 
+evaluation metrics, confusion matrix or 
+equivalent outputs, and the required 
+experiment comparison.
+5. Academic Integrity and Use of External Resources
+ All submitted results must be genuine. Fabricated or altered results are not acceptable.
+ Any external dataset, code, pretrained model, paper, figure, tutorial, or other resource must be 
+acknowledged and referenced.
+ If generative AI tools are used to assist with coding, writing, debugging, or analysis, the group 
+remains fully responsible for the correctness of the submitted work and must understand what 
+is submitted.
+ Copying an existing project or notebook without meaningful understanding, adaptation, and 
+analysis does not satisfy the project requirements.
+ Every group member is responsible for understanding the complete project, not only the part 
+they personally implemented.
+6. Assessment Rubric - 20 Marks
+Assessment Criterion Marks What is Expected
+Problem definition, dataset 
+understanding, and 
+preprocessing
+3 Clear problem; appropriate 
+dataset; correct preparation 
+and justification.
+Neural-network design and 
+justification
+4 Appropriate architecture and 
+training choices with sound 
+explanation.
+Correct implementation and 
+training process
+4 Working, reproducible 
+implementation; correct 
+training procedure and 
+learning evidence.
+Evaluation, experiments, and 
+comparison
+4 Suitable metrics and at least 
+one meaningful comparison or 
+improvement experiment.
+
+--- PAGE 5 ---
+AI433 - Neural Networks & Deep Learning | Course Project Guidelines
+Course Project - Total: 20 Marks
+Assessment Criterion Marks What is Expected
+Analysis and understanding of 
+results
+2 Critical interpretation of 
+results, limitations, 
+overfitting/underfitting, and 
+observed behavior.
+Report quality and 
+organization
+1 Clear, concise, professional, 
+and properly referenced 
+report.
+Presentation, demonstration, 
+and Q&A
+2 Clear presentation; all 
+members demonstrate 
+understanding and answer 
+questions.
+TOTAL 20
+7. What Makes a Strong Project?
+A strong project does not simply state:
+Weak reporting example: “We trained a neural network and obtained 95% accuracy.”
+Stronger project thinking: “We selected this architecture for a clear reason, monitored its 
+training behavior, identified a limitation, changed one relevant design or training choice, 
+compared the results, and explained why the performance changed.”
+8. Final Submission Checklist
+☐  Project problem and dataset are clearly described.
+☐  The dataset source and all external resources are referenced.
+☐  Preprocessing steps are explained.
+☐  Network architecture and training settings are documented.
+☐  Training/validation learning curves are included.
+☐  Appropriate evaluation metrics are reported and interpreted.
+☐  At least one meaningful comparison or improvement experiment is included.
+☐  The report, source code, and required presentation materials are ready.
+  The report includes a Group Member Contributions section (name, student ID, role, and specific contribution for ☐
+each member).
+☐  Every group member can explain the complete project and answer questions.

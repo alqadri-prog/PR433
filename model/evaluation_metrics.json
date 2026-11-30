@@ -1,0 +1,14 @@
+{
+  "one_transformer_block": {
+    "MAE": 9.995613098144531,
+    "RMSE": 12.6705630148884,
+    "R2": 0.622378408908844
+  },
+  "two_transformer_blocks": {
+    "MAE": 10.096799850463867,
+    "RMSE": 12.921649455785555,
+    "R2": 0.6072638034820557
+  },
+  "selected_model": "one_transformer_block",
+  "experiment": "Compare one Transformer block with two Transformer blocks using the same preprocessing and split."
+}

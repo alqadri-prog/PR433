@@ -1,0 +1,55 @@
+{
+  "ui_columns": [
+    "Height (cm)",
+    "Weight (kg)",
+    "BMI",
+    "Systolic BP",
+    "Diastolic BP",
+    "Gender",
+    "Physical Activity Level",
+    "Smoking Status",
+    "Alcohol Consumption",
+    "Diet",
+    "Sleep Patterns",
+    "Stress Levels"
+  ],
+  "numeric_cols": [
+    "Height (cm)",
+    "Weight (kg)",
+    "BMI",
+    "Systolic BP",
+    "Diastolic BP"
+  ],
+  "categorical_cols": [
+    "Gender",
+    "Physical Activity Level",
+    "Smoking Status",
+    "Alcohol Consumption",
+    "Diet",
+    "Sleep Patterns",
+    "Stress Levels"
+  ],
+  "feature_scaler_cols": [
+    "Height (cm)",
+    "Weight (kg)",
+    "BMI",
+    "Systolic BP",
+    "Diastolic BP"
+  ],
+  "final_columns": [
+    "Height (cm)",
+    "Weight (kg)",
+    "BMI",
+    "Systolic BP",
+    "Diastolic BP",
+    "Gender",
+    "Physical Activity Level",
+    "Smoking Status",
+    "Alcohol Consumption",
+    "Diet",
+    "Sleep Patterns",
+    "Stress Levels"
+  ],
+  "encoded_feature_count": 12,
+  "target_column": "Age (years)"
+}
